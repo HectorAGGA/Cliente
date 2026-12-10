@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 1 · Usuario aleatorio</title>
+</head>
+<body>
+    <main>
+        <p><a href="index.html">Volver a las prácticas</a></p>
+        <h1>Usuario aleatorio</h1>
+        <p id="mensaje" role="status">Cargando usuario…</p>
+
+        <article id="usuario" hidden>
+            <img id="foto" width="128" height="128" alt="">
+            <h2 id="nombre"></h2>
+            <dl>
+                <dt>Correo electrónico</dt>
+                <dd><a id="email"></a></dd>
+                <dt>Dirección</dt>
+                <dd id="direccion"></dd>
+                <dt>Estado</dt>
+                <dd id="estado"></dd>
+            </dl>
+        </article>
+    </main>
+
+    <script>
+        async function cargarUsuario() {
+            const mensaje = document.getElementById("mensaje");
+
+            try {
+                const respuesta = await fetch("https://randomuser.me/api/", { cache: "no-store" });
+                if (!respuesta.ok) {
+                    mensaje.textContent = "Error al cargar el usuario (HTTP " + respuesta.status + ").";
+                    return;
+                }
+
+                const { results } = await respuesta.json();
+                const { name, email, location, picture } = results[0];
+                const nombreCompleto = name.first + " " + name.last;
+                const foto = document.getElementById("foto");
+                const enlaceEmail = document.getElementById("email");
+
+                foto.alt = "Foto de " + nombreCompleto;
+                foto.src = picture.large;
+                document.getElementById("nombre").textContent = nombreCompleto;
+                enlaceEmail.textContent = email;
+                enlaceEmail.href = "mailto:" + email;
+                document.getElementById("direccion").textContent =
+                    location.street.number + " " + location.street.name + ", " + location.city;
+                document.getElementById("estado").textContent = location.state;
+                document.getElementById("usuario").hidden = false;
+                mensaje.textContent = "";
+            } catch {
+                mensaje.textContent = "Error al cargar el usuario.";
+            }
+        }
+
+        cargarUsuario();
+    </script>
+</body>
+</html>

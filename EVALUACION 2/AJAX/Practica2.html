@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 2 · Consulta de productos</title>
+</head>
+<body>
+    <main>
+        <p><a href="index.html">Volver a las prácticas</a></p>
+        <h1>Consulta de productos</h1>
+
+        <form id="consulta">
+            <label for="id-producto">ID del producto</label>
+            <input id="id-producto" type="text" inputmode="numeric" required>
+            <button type="submit">Consultar</button>
+        </form>
+
+        <section id="producto" hidden>
+            <h2>Datos del producto</h2>
+            <dl>
+                <dt>ID</dt>
+                <dd id="id-resultado"></dd>
+                <dt>Título</dt>
+                <dd id="titulo"></dd>
+                <dt>Precio</dt>
+                <dd id="precio"></dd>
+            </dl>
+        </section>
+
+        <p id="titulo-post" hidden></p>
+        <p id="estado" role="status"></p>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("consulta");
+        const campoId = document.getElementById("id-producto");
+        const boton = formulario.querySelector("button");
+        const producto = document.getElementById("producto");
+        const tituloPost = document.getElementById("titulo-post");
+        const estado = document.getElementById("estado");
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            const idBuscado = campoId.value.trim();
+
+            producto.hidden = true;
+            tituloPost.hidden = true;
+
+            if (!idBuscado || idBuscado === "." || idBuscado === "..") {
+                estado.textContent = "Introduce un ID de producto.";
+                return;
+            }
+
+            boton.disabled = true;
+            estado.textContent = "Consultando producto…";
+
+            try {
+                const respuestaGet = await fetch("https://dummyjson.com/products/" + encodeURIComponent(idBuscado));
+                if (!respuestaGet.ok) {
+                    estado.textContent = "Error en el GET (HTTP " + respuestaGet.status + ").";
+                    return;
+                }
+
+                const { id, title, price } = await respuestaGet.json();
+                document.getElementById("id-resultado").textContent = id;
+                document.getElementById("titulo").textContent = title;
+                document.getElementById("precio").textContent = price;
+                producto.hidden = false;
+                estado.textContent = "Enviando producto…";
+
+                const respuestaPost = await fetch("https://httpbin.org/post", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id, title, price })
+                });
+                if (!respuestaPost.ok) {
+                    estado.textContent = "Error en el POST (HTTP " + respuestaPost.status + ").";
+                    return;
+                }
+
+                const { json } = await respuestaPost.json();
+                tituloPost.textContent = "Título devuelto por el POST: " + json.title;
+                tituloPost.hidden = false;
+                estado.textContent = "Estado HTTP: " + respuestaPost.status;
+            } catch {
+                estado.textContent = "Error al completar la consulta.";
+            } finally {
+                boton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

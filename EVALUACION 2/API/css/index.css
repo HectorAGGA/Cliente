@@ -1,0 +1,47 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    background: #f3f5f9;
+    color: #172033;
+}
+
+body {
+    display: grid;
+    min-height: 100vh;
+    margin: 0;
+    place-items: center;
+}
+
+main {
+    width: min(90%, 560px);
+    padding: 2rem;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 12px 40px #18233a18;
+    text-align: center;
+}
+
+#cuenta {
+    margin: 1rem 0;
+    font-size: 4rem;
+    font-weight: 750;
+}
+
+#notificacion {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #e8f0ff;
+}
+
+#notificacion a {
+    display: inline-block;
+    margin-top: .5rem;
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    background: #2459cc;
+    color: white;
+    text-decoration: none;
+}
+
+[hidden] { display: none !important; }

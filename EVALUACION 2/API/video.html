@@ -4,14 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vídeo nuevo</title>
-    <style>
-        :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f3f5f9; color: #172033; }
-        body { margin: 0; padding: 2rem 1rem; }
-        main { max-width: 900px; margin: auto; }
-        .marco { background: #111827; border-radius: 14px; overflow: hidden; }
-        video { display: block; width: 100%; max-height: 70vh; cursor: pointer; }
-        #duracion, #estado { min-height: 1.5em; }
-    </style>
+    <link rel="stylesheet" href="css/video.css">
 </head>
 <body>
     <main>
@@ -27,41 +20,6 @@
         <p id="duracion" aria-live="polite"></p>
         <p id="estado" role="status">Añade el vídeo adjunto a esta carpeta y llámalo <code>video.mp4</code>.</p>
     </main>
-    <script>
-        const video = document.getElementById("video");
-        const duracion = document.getElementById("duracion");
-        const estado = document.getElementById("estado");
-
-        video.addEventListener("click", (evento) => {
-            // Deja que los botones y la barra nativa gestionen su propio clic.
-            if (evento.offsetY > video.clientHeight) return;
-            evento.preventDefault();
-            if (video.paused) {
-                const reproduccion = video.play();
-                if (reproduccion) reproduccion.catch(() => {
-                    estado.textContent = "No se pudo reproducir el vídeo.";
-                });
-            } else {
-                video.pause();
-            }
-        });
-
-        video.addEventListener("contextmenu", (evento) => {
-            evento.preventDefault();
-            if (!Number.isFinite(video.duration)) {
-                duracion.textContent = "La duración estará disponible cuando se cargue el vídeo.";
-                return;
-            }
-            const totalSegundos = Math.floor(video.duration);
-            const minutos = Math.floor(totalSegundos / 60);
-            const segundos = totalSegundos % 60;
-            duracion.textContent = `Duración total: ${minutos} minuto(s) y ${segundos} segundo(s).`;
-        });
-
-        video.addEventListener("loadedmetadata", () => { estado.textContent = ""; });
-        video.addEventListener("error", () => {
-            estado.textContent = "No se ha podido cargar video.mp4. Coloca el vídeo adjunto en la carpeta API con ese nombre.";
-        });
-    </script>
+    <script src="js/video.js" defer></script>
 </body>
 </html>

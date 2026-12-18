@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo vídeo</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f3f5f9; color: #172033; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+        main { width: min(90%, 560px); padding: 2rem; text-align: center; background: white; border-radius: 18px; box-shadow: 0 12px 40px #18233a18; }
+        #cuenta { font-size: 4rem; font-weight: 750; margin: 1rem 0; }
+        #notificacion { margin-top: 1.5rem; padding: 1rem; border-radius: 12px; background: #e8f0ff; }
+        #notificacion a { display: inline-block; margin-top: .5rem; padding: .7rem 1rem; color: white; background: #2459cc; border-radius: 8px; text-decoration: none; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Tenemos un vídeo nuevo</h1>
+        <p>En unos segundos te avisaremos para que puedas verlo.</p>
+        <p id="cuenta" aria-live="polite">5</p>
+        <p id="estado" role="status">La notificación aparecerá en:</p>
+        <section id="notificacion" aria-live="polite" hidden>
+            <strong>¡Nuevo vídeo publicado!</strong>
+            <p>Haz clic para visitar la página del vídeo.</p>
+            <a href="video.html">Ver el vídeo</a>
+        </section>
+    </main>
+    <script>
+        // Resuelve la promesa cuando transcurren los milisegundos indicados.
+        function timeout(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function iniciarCuentaAtras() {
+            const cuenta = document.getElementById("cuenta");
+            const estado = document.getElementById("estado");
+            for (let segundos = 5; segundos > 0; segundos--) {
+                cuenta.textContent = segundos;
+                await timeout(1000);
+            }
+            cuenta.textContent = "0";
+            estado.textContent = "";
+            document.getElementById("notificacion").hidden = false;
+            if ("Notification" in window) {
+                try {
+                    let permiso = Notification.permission;
+                    if (permiso === "default") permiso = await Notification.requestPermission();
+                    if (permiso === "granted") {
+                        const aviso = new Notification("¡Nuevo vídeo publicado!", {
+                            body: "Haz clic aquí para visitar la página del vídeo.",
+                            tag: "video-nuevo"
+                        });
+                        aviso.addEventListener("click", () => {
+                            window.location.href = "video.html";
+                            aviso.close();
+                        });
+                    }
+                } catch (error) {
+                    // El aviso de la página sigue disponible si el sistema bloquea notificaciones.
+                    console.info("No se pudo mostrar la notificación del sistema.", error);
+                }
+            }
+        }
+
+        iniciarCuentaAtras();
+    </script>
+</body>
+</html>
